@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ma boîte mail — Atelier d'entraînement</title>
+<style>
+:root{
+  --bleu:#2258A2;
+  --bleu-clair:#e8f0fa;
+  --bleu-fonce:#17406f;
+  --vert:#819565;
+  --vert-clair:#B0D161;
+  --orange:#EE7E61;
+  --or:#C5A054;
+  --noir:#221E1F;
+  --gris:#5f6368;
+  --gris-clair:#f1f3f4;
+  --bordure:#dadce0;
+  --blanc:#fff;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  color:var(--noir);background:var(--gris-clair);
+  height:100vh;display:flex;flex-direction:column;overflow:hidden;font-size:15px;
+}
+button{font-family:inherit;font-size:inherit;cursor:pointer;border:none;background:none;color:inherit}
+button:focus-visible,input:focus-visible,textarea:focus-visible,li:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+
+/* ---------- BANDEAU HAUT ---------- */
+header{
+  display:flex;align-items:center;gap:16px;padding:8px 16px;
+  background:var(--blanc);border-bottom:1px solid var(--bordure);flex-shrink:0;
+}
+.logo{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:600;color:var(--bleu);white-space:nowrap}
+.logo svg{width:28px;height:28px}
+.recherche{flex:1;max-width:640px;display:flex;align-items:center;gap:10px;background:var(--gris-clair);border-radius:8px;padding:9px 14px}
+.recherche input{flex:1;border:none;background:none;font-size:15px;color:var(--noir)}
+.recherche input:focus{outline:none}
+.btn-effacer{color:var(--gris);font-size:18px;line-height:1;padding:0 4px}
+.compte{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--gris)}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--bleu);color:#fff;display:grid;place-items:center;font-weight:600}
+
+/* ---------- STRUCTURE ---------- */
+.app{flex:1;display:flex;overflow:hidden}
+
+/* ---------- MENU GAUCHE ---------- */
+nav{width:230px;flex-shrink:0;padding:12px 8px;overflow-y:auto;background:var(--gris-clair)}
+.btn-rediger{
+  display:flex;align-items:center;gap:12px;width:100%;padding:14px 22px;margin-bottom:16px;
+  background:var(--bleu);color:#fff;border-radius:26px;font-size:16px;font-weight:600;
+  box-shadow:0 1px 3px rgba(0,0,0,.2);
+}
+.btn-rediger:hover{background:var(--bleu-fonce)}
+.dossier{
+  display:flex;align-items:center;gap:14px;width:100%;padding:9px 14px;
+  border-radius:0 20px 20px 0;color:var(--noir);text-align:left;
+}
+.dossier:hover{background:#e4e6e9}
+.dossier.actif{background:var(--bleu-clair);color:var(--bleu-fonce);font-weight:600}
+.dossier .ico{width:20px;text-align:center;font-size:17px}
+.dossier .nom{flex:1}
+.dossier .compteur{font-size:13px;font-weight:600}
+
+/* ---------- ZONE CENTRALE ---------- */
+main{flex:1;display:flex;flex-direction:column;background:var(--blanc);border-radius:14px 0 0 0;overflow:hidden;margin:0 0 0 4px}
+.barre-outils{display:flex;align-items:center;gap:4px;padding:8px 14px;border-bottom:1px solid var(--bordure);min-height:52px;flex-wrap:wrap}
+.barre-outils .titre-dossier{font-size:17px;font-weight:600;margin-left:6px}
+.outil{display:flex;align-items:center;gap:7px;padding:8px 13px;border-radius:6px;color:var(--gris)}
+.outil:hover{background:var(--gris-clair);color:var(--noir)}
+.outil[disabled]{opacity:.35;cursor:default}
+.outil[disabled]:hover{background:none}
+.espace{flex:1}
+.case{width:18px;height:18px;cursor:pointer;accent-color:var(--bleu)}
+.nb-selection{font-size:14px;color:var(--bleu);font-weight:600;margin-left:8px}
+
+/* ---------- LISTE DES MESSAGES ---------- */
+.liste{flex:1;overflow-y:auto}
+.msg{
+  display:flex;align-items:center;gap:12px;padding:11px 14px;
+  border-bottom:1px solid #eee;cursor:pointer;background:var(--blanc);
+}
+.msg:hover{box-shadow:inset 0 0 0 1px var(--bordure);z-index:1}
+.msg.nonlu{background:#fff;font-weight:600}
+.msg.lu{background:#f6f8fa;color:#4a4a4a}
+.msg.selectionne{background:#fdf5e6}
+.etoile{font-size:19px;color:#c9ccd1;line-height:1;padding:2px}
+.etoile.on{color:var(--or)}
+.msg .exp{width:180px;flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.msg .txt{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.msg .txt .apercu{color:var(--gris);font-weight:400}
+.msg .date{width:80px;text-align:right;font-size:13px;flex-shrink:0}
+.pj-ico{color:var(--gris);margin-right:4px}
+.vide{padding:60px 20px;text-align:center;color:var(--gris)}
+.vide .gros{font-size:42px;display:block;margin-bottom:12px}
+
+/* ---------- LECTURE ---------- */
+.lecture{flex:1;overflow-y:auto;padding:22px 32px;display:none}
+.lecture h2{font-size:22px;font-weight:400;margin-bottom:20px;line-height:1.35}
+.entete-msg{display:flex;align-items:center;gap:14px;margin-bottom:22px}
+.entete-msg .avatar{width:42px;height:42px;font-size:17px;background:var(--vert)}
+.entete-msg .qui{flex:1}
+.entete-msg .nom{font-weight:600}
+.entete-msg .mail{font-size:13px;color:var(--gris)}
+.entete-msg .quand{font-size:13px;color:var(--gris)}
+.corps{line-height:1.75;white-space:pre-wrap;max-width:70ch;margin-bottom:28px}
+.actions-bas{display:flex;gap:10px;flex-wrap:wrap}
+.btn-action{display:flex;align-items:center;gap:8px;border:1px solid var(--bordure);border-radius:20px;padding:9px 20px;color:var(--gris)}
+.btn-action:hover{background:var(--gris-clair);color:var(--noir)}
+
+/* ---------- PANNEAU MISSIONS ---------- */
+aside{
+  width:310px;flex-shrink:0;background:var(--blanc);border-left:1px solid var(--bordure);
+  display:flex;flex-direction:column;overflow:hidden;
+}
+aside.replie{width:52px}
+aside.replie .contenu-aside{display:none}
+.entete-aside{display:flex;align-items:center;gap:10px;padding:13px 14px;border-bottom:1px solid var(--bordure);background:var(--bleu);color:#fff}
+.entete-aside h2{font-size:15px;flex:1;font-weight:600}
+.contenu-aside{flex:1;overflow-y:auto;padding:14px}
+.jauge{height:9px;background:var(--gris-clair);border-radius:5px;overflow:hidden;margin:6px 0 4px}
+.jauge span{display:block;height:100%;background:var(--vert-clair);width:0;transition:width .45s ease}
+.score-txt{font-size:13px;color:var(--gris);margin-bottom:18px}
+.groupe{margin-bottom:20px}
+.groupe h3{font-size:13px;color:var(--bleu-fonce);margin-bottom:9px;font-weight:700}
+.mission{display:flex;gap:10px;align-items:flex-start;padding:8px 9px;border-radius:8px;font-size:14px;line-height:1.45}
+.mission .coche{width:20px;height:20px;border:2px solid var(--bordure);border-radius:50%;flex-shrink:0;display:grid;place-items:center;font-size:12px;color:transparent;margin-top:1px}
+.mission.faite{background:#f2f8ea;color:var(--vert)}
+.mission.faite .coche{background:var(--vert-clair);border-color:var(--vert-clair);color:#fff}
+.mission.faite .lib{text-decoration:line-through;opacity:.75}
+.btn-bilan{width:100%;padding:12px;background:var(--vert);color:#fff;border-radius:8px;font-weight:600;margin-bottom:8px}
+.btn-bilan:hover{background:#6d8054}
+.btn-reset{width:100%;padding:10px;border:1px solid var(--bordure);border-radius:8px;color:var(--gris);font-size:14px}
+.btn-reset:hover{background:var(--gris-clair)}
+
+/* ---------- FENETRES ---------- */
+.voile{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
+.voile.ouvert{display:flex}
+.fenetre{background:#fff;border-radius:12px;width:100%;max-width:620px;max-height:90vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,.3)}
+.entete-fenetre{display:flex;align-items:center;padding:13px 18px;background:var(--noir);color:#fff}
+.entete-fenetre h2{font-size:16px;flex:1;font-weight:600}
+.fermer{font-size:22px;line-height:1;color:#fff;padding:0 6px}
+.champs{padding:6px 18px;overflow-y:auto;flex:1}
+.champ{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--bordure);padding:11px 0}
+.champ label{width:70px;color:var(--gris);font-size:14px}
+.champ input{flex:1;border:none;font-size:15px;font-family:inherit}
+.champ input:focus{outline:none}
+textarea{width:100%;min-height:210px;border:none;resize:vertical;font-family:inherit;font-size:15px;line-height:1.7;padding:16px 0}
+textarea:focus{outline:none}
+.pied-fenetre{display:flex;align-items:center;gap:12px;padding:13px 18px;border-top:1px solid var(--bordure)}
+.btn-envoyer{background:var(--bleu);color:#fff;padding:11px 30px;border-radius:22px;font-weight:600}
+.btn-envoyer:hover{background:var(--bleu-fonce)}
+.aide{font-size:13px;color:var(--orange)}
+.petite{max-width:440px}
+
+/* ---------- LIBELLÉS ---------- */
+.titre-menu{font-size:11px;font-weight:700;color:var(--gris);letter-spacing:.6px;padding:16px 14px 6px;text-transform:uppercase}
+.pastille{display:inline-block;width:13px;height:13px;border-radius:4px;flex-shrink:0;vertical-align:middle}
+.etiq{display:inline-block;font-size:11px;font-weight:600;color:#fff;padding:2px 9px;border-radius:11px;margin-right:6px;vertical-align:middle;white-space:nowrap}
+.etiqs-lecture{display:flex;gap:7px;flex-wrap:wrap;margin:-8px 0 20px}
+.choix-libelle{display:flex;align-items:center;gap:13px;padding:13px 4px;border-bottom:1px solid var(--bordure);width:100%;text-align:left}
+.choix-libelle:hover{background:var(--gris-clair)}
+.choix-libelle .nom-lib{flex:1}
+.choix-libelle .etat-lib{font-size:13px;color:var(--gris)}
+
+/* ---------- PIÈCES JOINTES ---------- */
+.piece-jointe{display:flex;align-items:center;gap:14px;border:1px solid var(--bordure);border-radius:10px;padding:12px 16px;margin-bottom:26px;max-width:540px}
+.piece-jointe .pj-icone{font-size:26px;line-height:1}
+.pj-info{flex:1;min-width:0}
+.pj-nom{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pj-taille{font-size:13px;color:var(--gris)}
+.pj-btn{display:flex;align-items:center;gap:6px;border:1px solid var(--bordure);border-radius:18px;padding:7px 15px;font-size:14px;color:var(--gris);white-space:nowrap}
+.pj-btn:hover{background:var(--gris-clair);color:var(--noir)}
+.apercu-pj{background:var(--gris-clair);border-radius:10px;padding:24px}
+.page-pdf{background:#fff;border:1px solid var(--bordure);border-radius:4px;padding:26px 30px;line-height:1.75;font-size:14px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.page-pdf h3{color:var(--bleu);font-size:16px;margin-bottom:14px}
+.page-pdf .ligne-doc{display:flex;justify-content:space-between;border-bottom:1px dotted var(--bordure);padding:6px 0}
+.galerie{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.galerie div{aspect-ratio:4/3;border-radius:8px;display:grid;place-items:center;color:#fff;font-size:13px;font-weight:600;text-align:center;padding:6px}
+.pj-jointe{display:inline-flex;align-items:center;gap:12px;border:1px solid var(--bordure);border-radius:8px;padding:9px 14px;margin:2px 0 14px;font-size:14px}
+.pj-jointe .retirer{color:var(--gris);font-size:17px;line-height:1;padding:0 3px}
+.btn-joindre{display:flex;align-items:center;gap:8px;border:1px solid var(--bordure);border-radius:20px;padding:10px 17px;color:var(--gris);font-size:14px}
+.btn-joindre:hover{background:var(--gris-clair);color:var(--noir)}
+.fichier-dispo{display:flex;align-items:center;gap:13px;padding:13px 4px;border-bottom:1px solid var(--bordure);width:100%;text-align:left}
+.fichier-dispo:hover{background:var(--gris-clair)}
+.fichier-dispo .ico-f{font-size:23px}
+.fichier-dispo .nom-f{flex:1;font-weight:600}
+.fichier-dispo .taille-f{font-size:13px;color:var(--gris)}
+
+/* ---------- MESSAGE FLOTTANT ---------- */
+.info{
+  position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(90px);
+  background:var(--noir);color:#fff;padding:13px 24px;border-radius:8px;z-index:80;
+  transition:transform .3s ease;max-width:88vw;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.3);
+}
+.info.visible{transform:translateX(-50%) translateY(0)}
+.info.reussi{background:var(--vert)}
+
+/* ---------- BILAN ---------- */
+.fenetre.large{max-width:760px}
+.feuille{padding:30px 34px;overflow-y:auto;flex:1;background:#fff}
+.feuille h1{font-size:22px;color:var(--bleu);margin-bottom:4px}
+.feuille .sous{color:var(--gris);font-size:14px;margin-bottom:22px}
+.ligne-identite{display:flex;gap:20px;flex-wrap:wrap;border:1px solid var(--bordure);border-radius:8px;padding:14px 18px;margin-bottom:24px}
+.ligne-identite div{font-size:14px}
+.ligne-identite b{display:block;color:var(--gris);font-weight:400;font-size:12px;margin-bottom:2px}
+.champ-nom{border:1px solid var(--bordure);border-radius:6px;padding:9px 12px;font-size:15px;font-family:inherit;width:280px}
+.global{display:flex;align-items:center;gap:20px;background:var(--bleu-clair);border-radius:10px;padding:18px 22px;margin-bottom:26px}
+.global .chiffre{font-size:40px;font-weight:700;color:var(--bleu-fonce);line-height:1}
+.global .mention{font-size:17px;font-weight:600;color:var(--bleu-fonce)}
+.global .detail{font-size:13px;color:var(--gris)}
+.bloc-comp{margin-bottom:22px;page-break-inside:avoid}
+.bloc-comp .titre{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.bloc-comp .titre b{font-size:15px}
+.bloc-comp .titre .etat{font-size:13px;color:var(--gris)}
+.bloc-comp ul{list-style:none;margin-top:9px}
+.bloc-comp li{font-size:14px;padding:3px 0 3px 26px;position:relative;line-height:1.5}
+.bloc-comp li::before{position:absolute;left:2px;top:3px}
+.bloc-comp li.ok::before{content:"\2714";color:var(--vert)}
+.bloc-comp li.non::before{content:"\25CB";color:#bbb}
+.bloc-comp li.non{color:#999}
+.signature{display:flex;gap:40px;margin-top:34px;padding-top:20px;border-top:1px solid var(--bordure);font-size:13px;color:var(--gris)}
+.signature div{flex:1}
+.signature .trait{border-bottom:1px solid var(--bordure);height:44px;margin-top:6px}
+.note-bas{margin-top:24px;font-size:12px;color:var(--gris);line-height:1.6}
+
+@media print{
+  body *{visibility:hidden}
+  #feuille-bilan,#feuille-bilan *{visibility:visible}
+  #feuille-bilan{position:absolute;left:0;top:0;width:100%;padding:0;overflow:visible}
+  .non-imprimable{display:none !important}
+  .champ-nom{border:none;padding:0;font-weight:600}
+  @page{margin:16mm}
+}
+
+@media(max-width:1100px){aside{display:none}}
+@media(max-width:760px){
+  nav{width:64px}
+  .dossier .nom,.dossier .compteur,.btn-rediger span{display:none}
+  .btn-rediger{justify-content:center;padding:14px}
+  .msg .exp{width:110px}
+  .msg .apercu{display:none}
+  .logo span{display:none}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 7 10-7"/></svg>
+    <span>Ma boîte mail</span>
+  </div>
+  <div class="recherche">
+    <span aria-hidden="true">🔍</span>
+    <input type="search" id="recherche" placeholder="Rechercher un message" aria-label="Rechercher un message">
+    <button class="btn-effacer" id="btn-effacer" hidden aria-label="Effacer la recherche">✕</button>
+  </div>
+  <div class="compte">
+    <span id="mon-adresse">marie.durand@courriel.fr</span>
+    <div class="avatar">M</div>
+  </div>
+</header>
+
+<div class="app">
+
+  <nav id="menu"></nav>
+
+  <main>
+    <div class="barre-outils" id="barre-outils"></div>
+    <div class="liste" id="liste"></div>
+    <div class="lecture" id="lecture"></div>
+  </main>
+
+  <aside id="aside">
+    <div class="entete-aside">
+      <h2 id="titre-aside">Mes missions</h2>
+      <button id="btn-replier" class="fermer" aria-label="Réduire le panneau des missions">⟩</button>
+    </div>
+    <div class="contenu-aside" id="contenu-aside"></div>
+  </aside>
+
+</div>
+
+<!-- Fenêtre de rédaction -->
+<div class="voile" id="voile-redaction">
+  <div class="fenetre">
+    <div class="entete-fenetre">
+      <h2 id="titre-redaction">Nouveau message</h2>
+      <button class="fermer" onclick="fermerRedaction()" aria-label="Fermer">✕</button>
+    </div>
+    <div class="champs">
+      <div class="champ"><label for="dest">À</label><input id="dest" placeholder="adresse@exemple.fr"></div>
+      <div class="champ"><label for="objet">Objet</label><input id="objet" placeholder="De quoi parle votre message ?"></div>
+      <textarea id="texte" placeholder="Écrivez votre message ici…"></textarea>
+      <div id="zone-pj"></div>
+    </div>
+    <div class="pied-fenetre">
+      <button class="btn-envoyer" onclick="envoyer()">Envoyer</button>
+      <button class="btn-joindre" onclick="ouvrirFichiers()"><span aria-hidden="true">📎</span> Joindre un fichier</button>
+      <span class="aide" id="aide-redaction"></span>
+    </div>
+  </div>
+</div>
+
+<!-- Fenêtre bilan -->
+<div class="voile" id="voile-bilan">
+  <div class="fenetre large">
+    <div class="entete-fenetre non-imprimable">
+      <h2>Bilan de l'atelier</h2>
+      <button class="fermer" onclick="fermerBilan()" aria-label="Fermer">✕</button>
+    </div>
+    <div class="feuille" id="feuille-bilan"></div>
+    <div class="pied-fenetre non-imprimable">
+      <button class="btn-envoyer" onclick="window.print()">Enregistrer en PDF</button>
+      <span class="aide">Dans la fenêtre d'impression, choisissez « Enregistrer au format PDF » comme imprimante.</span>
+    </div>
+  </div>
+</div>
+
+<!-- Fenêtre des libellés -->
+<div class="voile" id="voile-libelle">
+  <div class="fenetre petite">
+    <div class="entete-fenetre">
+      <h2 id="titre-libelle">Ranger dans un libellé</h2>
+      <button class="fermer" onclick="fermerLibelles()" aria-label="Fermer">✕</button>
+    </div>
+    <div class="champs" id="choix-libelles"></div>
+    <div class="pied-fenetre">
+      <button class="btn-envoyer" onclick="fermerLibelles()">Terminé</button>
+      <span class="aide">Un message peut porter plusieurs libellés.</span>
+    </div>
+  </div>
+</div>
+
+<!-- Fenêtre « Mes documents » -->
+<div class="voile" id="voile-fichiers">
+  <div class="fenetre petite">
+    <div class="entete-fenetre">
+      <h2>Mes documents</h2>
+      <button class="fermer" onclick="fermerFichiers()" aria-label="Fermer">✕</button>
+    </div>
+    <div class="champs" id="liste-fichiers"></div>
+    <div class="pied-fenetre">
+      <span class="aide">Choisissez le fichier à joindre à votre message.</span>
+    </div>
+  </div>
+</div>
+
+<!-- Fenêtre d'aperçu d'une pièce jointe -->
+<div class="voile" id="voile-apercu">
+  <div class="fenetre">
+    <div class="entete-fenetre">
+      <h2 id="titre-apercu">Aperçu du fichier</h2>
+      <button class="fermer" onclick="fermerApercu()" aria-label="Fermer">✕</button>
+    </div>
+    <div class="champs" id="contenu-apercu" style="padding:18px"></div>
+    <div class="pied-fenetre">
+      <button class="btn-envoyer" onclick="enregistrerPJ()">Enregistrer le fichier</button>
+      <span class="aide">Ce fichier est un exemple, il ne contient aucune donnée réelle.</span>
+    </div>
+  </div>
+</div>
+
+<div class="info" id="info"></div>
+
+<script>
+/* =========================================================
+   1. LES MESSAGES DE DÉPART
+   ========================================================= */
+const MESSAGES_DEPART = [
+  {exp:"Caisse d'Allocations Familiales", mail:"noreply@caf.fr", objet:"Votre attestation de paiement est disponible",
+   texte:"Bonjour,\n\nVotre attestation de paiement du mois de septembre est disponible dans votre espace personnel.\n\nPour la consulter, connectez-vous à votre compte avec votre numéro d'allocataire.\n\nCordialement,\nVotre Caf", date:"10:24", jour:0, lu:false, favori:false, pj:null},
+
+  {exp:"École Jean Moulin", mail:"direction@ecole-jeanmoulin.fr", objet:"Réunion de rentrée — jeudi 18 septembre",
+   texte:"Chers parents,\n\nNous vous invitons à la réunion de rentrée qui se tiendra jeudi 18 septembre à 18h dans la salle polyvalente.\n\nAu programme : présentation de l'équipe enseignante, organisation de l'année et sorties scolaires.\n\nMerci de confirmer votre présence par retour de mail.\n\nLa direction", date:"09:05", jour:0, lu:false, favori:false, pj:"programme-reunion.pdf"},
+
+  {exp:"Sophie Bertrand", mail:"sophie.bertrand@courriel.fr", objet:"Photos du week-end",
+   texte:"Coucou !\n\nJ'espère que tu vas bien. Je t'envoie les photos de samedi, elles sont vraiment réussies.\n\nOn se refait ça très vite ?\n\nBises,\nSophie", date:"Hier", jour:1, lu:false, favori:false, pj:"photos-samedi.zip"},
+
+  {exp:"Assurance Maladie", mail:"contact@ameli.fr", objet:"Remboursement effectué le 1er septembre",
+   texte:"Bonjour,\n\nUn remboursement de 23,40 € a été effectué sur votre compte bancaire le 1er septembre.\n\nLe détail est consultable dans votre compte ameli, rubrique « Mes paiements ».\n\nL'Assurance Maladie", date:"Hier", jour:1, lu:true, favori:false, pj:null},
+
+  {exp:"Mairie du 14e", mail:"vie-associative@mairie14.fr", objet:"Facture atelier informatique — septembre",
+   texte:"Madame, Monsieur,\n\nVeuillez trouver ci-joint la facture relative à l'atelier informatique du mois de septembre.\n\nLe règlement peut être effectué en ligne ou au guichet.\n\nService de la vie associative", date:"2 sept.", jour:2, lu:true, favori:false, pj:"facture-septembre.pdf"},
+
+  {exp:"Bibliothèque municipale", mail:"pret@bibliotheque-ville.fr", objet:"Rappel : votre livre est à rendre",
+   texte:"Bonjour,\n\nLe livre « Le grand voyage » que vous avez emprunté est à rapporter avant le 12 septembre.\n\nVous pouvez également prolonger le prêt depuis votre compte lecteur.\n\nÀ bientôt,\nL'équipe de la bibliothèque", date:"2 sept.", jour:2, lu:false, favori:false, pj:null},
+
+  {exp:"Karim Belkacem", mail:"k.belkacem@courriel.fr", objet:"Question sur l'atelier de mardi",
+   texte:"Bonjour,\n\nJe voulais savoir si l'atelier de mardi prochain était bien maintenu, et à quelle heure exactement ?\n\nMerci beaucoup pour votre réponse.\n\nKarim", date:"1 sept.", jour:3, lu:false, favori:false, pj:null},
+
+  {exp:"Électricité de France", mail:"service-client@edf-clients.fr", objet:"Votre facture d'électricité",
+   texte:"Bonjour,\n\nVotre facture du mois d'août est disponible : 47,82 €.\n\nLe prélèvement sera effectué le 15 septembre sur votre compte habituel.\n\nService client", date:"1 sept.", jour:3, lu:true, favori:false, pj:"facture-edf-aout.pdf"},
+
+  {exp:"SuperPromos", mail:"offres@superpromos-mail.net", objet:"🎁 Vous avez gagné un téléphone ! Cliquez vite",
+   texte:"FÉLICITATIONS !!!\n\nVous êtes le 1 000 000e visiteur de notre site. Un téléphone dernier cri vous attend.\n\nCliquez sur ce lien dans les 2 heures et donnez votre numéro de carte bancaire pour payer les frais de livraison de 1 €.\n\nOFFRE VALABLE AUJOURD'HUI SEULEMENT", date:"31 août", jour:4, lu:false, favori:false, pj:null},
+
+  {exp:"Pôle santé du quartier", mail:"rdv@polesante-quartier.fr", objet:"Confirmation de rendez-vous",
+   texte:"Bonjour,\n\nNous confirmons votre rendez-vous du mardi 23 septembre à 14h30 avec le Dr Lemoine.\n\nMerci de vous présenter 10 minutes en avance avec votre carte Vitale.\n\nLe secrétariat", date:"30 août", jour:5, lu:true, favori:false, pj:null},
+
+  {exp:"Association Florimont", mail:"contact@association-florimont.fr", objet:"Programme des ateliers numériques",
+   texte:"Bonjour,\n\nVoici le programme des prochains ateliers d'accompagnement au numérique.\n\nLes séances ont lieu chaque semaine et sont ouvertes à tous, sans inscription préalable.\n\nÀ très bientôt,\nL'équipe", date:"29 août", jour:6, lu:true, favori:false, pj:null},
+
+  {exp:"Le journal du quartier", mail:"lettre@journal-quartier.fr", objet:"Votre lettre d'information de la semaine",
+   texte:"Au sommaire cette semaine : les travaux de la place centrale, le nouveau marché du dimanche et l'agenda des associations.\n\nBonne lecture !", date:"28 août", jour:7, lu:true, favori:false, pj:null}
+];
+
+const ENVOYES_DEPART = [
+  {exp:"Moi", mail:"marie.durand@courriel.fr", dest:"sophie.bertrand@courriel.fr", objet:"Re : Déjeuner de dimanche",
+   texte:"Bonjour Sophie,\n\nC'est parfait pour dimanche midi. J'apporte le dessert.\n\nÀ dimanche !\nMarie", date:"31 août", jour:4, lu:true, favori:false, pj:null, dossier:"envoyes"}
+];
+
+/* =========================================================
+   1 bis. LES LIBELLÉS, LES FICHIERS ET LES PIÈCES JOINTES
+   ========================================================= */
+const LIBELLES = [
+  {id:"admin",    nom:"Administratif",   couleur:"#2258A2"},
+  {id:"factures", nom:"Factures",        couleur:"#EE7E61"},
+  {id:"ecole",    nom:"École",           couleur:"#819565"},
+  {id:"perso",    nom:"Famille et amis", couleur:"#C5A054"}
+];
+
+/* Fiche de chaque pièce jointe : taille affichée et type d'aperçu */
+const FICHES_PJ = {
+  "programme-reunion.pdf":  {taille:"210 Ko", type:"pdf"},
+  "photos-samedi.zip":      {taille:"3,4 Mo", type:"photos"},
+  "facture-septembre.pdf":  {taille:"96 Ko",  type:"facture"},
+  "facture-edf-aout.pdf":   {taille:"104 Ko", type:"facture"},
+  "attestation-caf.pdf":    {taille:"88 Ko",  type:"pdf"},
+  "justificatif-domicile.pdf":{taille:"120 Ko", type:"pdf"},
+  "photo-identite.jpg":     {taille:"640 Ko", type:"photos"},
+  "cv-marie-durand.pdf":    {taille:"75 Ko",  type:"pdf"}
+};
+
+/* Les documents que le participant peut joindre à un message */
+const MES_FICHIERS = [
+  {nom:"attestation-caf.pdf",       ico:"📄"},
+  {nom:"justificatif-domicile.pdf", ico:"📄"},
+  {nom:"cv-marie-durand.pdf",       ico:"📄"},
+  {nom:"photo-identite.jpg",        ico:"🖼️"}
+];
+
+function fichePJ(nom){
+  return FICHES_PJ[nom] || {taille:"—", type:"pdf"};
+}
+function icoPJ(nom){
+  const t = fichePJ(nom).type;
+  if(nom.endsWith(".zip")) return "🗂️";
+  if(t === "photos") return "🖼️";
+  return "📄";
+}
+
+/* =========================================================
+   2. LES MISSIONS ET LES COMPÉTENCES
+   ========================================================= */
+const COMPETENCES = [
+  {id:"c1", nom:"Se repérer dans sa boîte mail",
+   missions:[
+     {id:"lire",     lib:"Ouvrir un message non lu et le lire"},
+     {id:"nonlu",    lib:"Remettre un message en « non lu »"},
+     {id:"dossier",  lib:"Ouvrir un autre dossier que la boîte de réception"}
+   ]},
+  {id:"c2", nom:"Retrouver un message",
+   missions:[
+     {id:"recherche",lib:"Retrouver un message avec la recherche"},
+     {id:"favori",   lib:"Ajouter un message aux favoris avec l'étoile"}
+   ]},
+  {id:"c3", nom:"Ranger et trier ses messages",
+   missions:[
+     {id:"archive",  lib:"Archiver un message"},
+     {id:"supprimer",lib:"Mettre un message à la corbeille"},
+     {id:"multi",    lib:"Cocher plusieurs messages en même temps"},
+     {id:"lot",      lib:"Traiter d'un coup plusieurs messages cochés"},
+     {id:"restaurer",lib:"Sortir un message de la corbeille"}
+   ]},
+  {id:"c4", nom:"Classer avec des libellés",
+   missions:[
+     {id:"libeller",  lib:"Poser un libellé sur un message"},
+     {id:"lib-lot",   lib:"Classer plusieurs messages d'un seul coup"},
+     {id:"lib-voir",  lib:"Afficher tous les messages d'un libellé"},
+     {id:"lib-retirer",lib:"Retirer un libellé d'un message"}
+   ]},
+  {id:"c5", nom:"Utiliser les pièces jointes",
+   missions:[
+     {id:"pj-ouvrir",     lib:"Ouvrir une pièce jointe reçue"},
+     {id:"pj-enregistrer",lib:"Enregistrer une pièce jointe sur l'ordinateur"},
+     {id:"pj-joindre",    lib:"Envoyer un message avec une pièce jointe"}
+   ]},
+  {id:"c6", nom:"Écrire et répondre",
+   missions:[
+     {id:"repondre", lib:"Répondre à un message reçu"},
+     {id:"ecrire",   lib:"Écrire un nouveau message complet"},
+     {id:"vigilance",lib:"Repérer et supprimer un message frauduleux"}
+   ]}
+];
+
+const TOUTES_MISSIONS = COMPETENCES.flatMap(c => c.missions.map(m => m.id));
+
+/* =========================================================
+   3. L'ÉTAT DE L'APPLICATION
+   ========================================================= */
+const DOSSIERS = [
+  {id:"reception", nom:"Boîte de réception", ico:"📥"},
+  {id:"favoris",   nom:"Favoris",            ico:"⭐"},
+  {id:"envoyes",   nom:"Messages envoyés",   ico:"📤"},
+  {id:"archives",  nom:"Archives",           ico:"📦"},
+  {id:"corbeille", nom:"Corbeille",          ico:"🗑️"}
+];
+
+let messages = [], dossierActif = "reception", ouvert = null,
+    selection = new Set(), faites = new Set(), recherche = "", repondA = null,
+    libelleActif = null, ciblesLibelle = [], pjJointe = null, pjEnCours = null;
+
+function initialiser(){
+  messages = [];
+  MESSAGES_DEPART.forEach((m,i) => messages.push({...m, id:"r"+i, dossier:"reception", libelles:[]}));
+  ENVOYES_DEPART.forEach((m,i) => messages.push({...m, id:"e"+i, libelles:[]}));
+  dossierActif = "reception"; ouvert = null; recherche = ""; repondA = null;
+  libelleActif = null; ciblesLibelle = []; pjJointe = null; pjEnCours = null;
+  selection.clear(); faites.clear();
+  ["voile-libelle","voile-fichiers","voile-apercu","voile-redaction"]
+    .forEach(id => document.getElementById(id).classList.remove("ouvert"));
+  document.getElementById("recherche").value = "";
+  document.getElementById("btn-effacer").hidden = true;
+  tout();
+}
+
+/* =========================================================
+   4. VALIDATION DES MISSIONS
+   ========================================================= */
+function valider(id){
+  if(faites.has(id)) return;
+  faites.add(id);
+  const m = COMPETENCES.flatMap(c=>c.missions).find(x=>x.id===id);
+  signal("Mission réussie : " + m.lib.charAt(0).toLowerCase() + m.lib.slice(1), true);
+  dessinerMissions();
+}
+
+let minuteur;
+function signal(texte, reussi){
+  const el = document.getElementById("info");
+  el.textContent = texte;
+  el.className = "info visible" + (reussi ? " reussi" : "");
+  clearTimeout(minuteur);
+  minuteur = setTimeout(()=> el.className = "info", 3200);
+}
+
+/* =========================================================
+   5. SÉLECTION DES MESSAGES À AFFICHER
+   ========================================================= */
+function messagesAffiches(){
+  let liste;
+  if(recherche.trim()){
+    const q = recherche.toLowerCase();
+    liste = messages.filter(m => m.dossier !== "corbeille" &&
+      (m.exp+" "+m.objet+" "+m.texte+" "+m.mail).toLowerCase().includes(q));
+  } else if(libelleActif){
+    liste = messages.filter(m => m.libelles.includes(libelleActif) && m.dossier !== "corbeille");
+  } else if(dossierActif === "favoris"){
+    liste = messages.filter(m => m.favori && m.dossier !== "corbeille");
+  } else {
+    liste = messages.filter(m => m.dossier === dossierActif);
+  }
+  return liste.sort((a,b)=> a.jour - b.jour);
+}
+
+/* =========================================================
+   6. AFFICHAGE : MENU DE GAUCHE
+   ========================================================= */
+function dessinerMenu(){
+  const nav = document.getElementById("menu");
+  let html = `<button class="btn-rediger" onclick="ouvrirRedaction()">
+      <span aria-hidden="true">✏️</span><span>Rédiger</span></button>`;
+  DOSSIERS.forEach(d => {
+    let n = 0;
+    if(d.id === "reception") n = messages.filter(m=>m.dossier==="reception" && !m.lu).length;
+    else if(d.id === "favoris") n = messages.filter(m=>m.favori && m.dossier!=="corbeille").length;
+    else n = messages.filter(m=>m.dossier===d.id).length;
+    html += `<button class="dossier ${d.id===dossierActif && !libelleActif && !recherche ? "actif":""}" onclick="allerDossier('${d.id}')">
+        <span class="ico" aria-hidden="true">${d.ico}</span>
+        <span class="nom">${d.nom}</span>
+        <span class="compteur">${n>0 ? n : ""}</span></button>`;
+  });
+
+  html += `<div class="titre-menu">Libellés</div>`;
+  LIBELLES.forEach(l => {
+    const n = messages.filter(m => m.libelles.includes(l.id) && m.dossier !== "corbeille").length;
+    html += `<button class="dossier ${l.id===libelleActif && !recherche ? "actif":""}" onclick="allerLibelle('${l.id}')">
+        <span class="ico"><span class="pastille" style="background:${l.couleur}"></span></span>
+        <span class="nom">${l.nom}</span>
+        <span class="compteur">${n>0 ? n : ""}</span></button>`;
+  });
+
+  nav.innerHTML = html;
+}
+
+function allerDossier(id){
+  if(id !== "reception" && !recherche) valider("dossier");
+  dossierActif = id; libelleActif = null; ouvert = null; selection.clear();
+  recherche = "";
+  document.getElementById("recherche").value = "";
+  document.getElementById("btn-effacer").hidden = true;
+  tout();
+}
+
+function allerLibelle(id){
+  libelleActif = id; ouvert = null; selection.clear();
+  recherche = "";
+  document.getElementById("recherche").value = "";
+  document.getElementById("btn-effacer").hidden = true;
+  if(messagesAffiches().length > 0) valider("lib-voir");
+  tout();
+}
+
+/* =========================================================
+   7. AFFICHAGE : BARRE D'OUTILS
+   ========================================================= */
+function dessinerOutils(){
+  const barre = document.getElementById("barre-outils");
+  const n = selection.size;
+
+  if(ouvert){
+    barre.innerHTML = `
+      <button class="outil" onclick="retourListe()">← Retour</button>
+      <button class="outil" onclick="archiverOuvert()">📦 Archiver</button>
+      <button class="outil" onclick="supprimerOuvert()">🗑️ Supprimer</button>
+      <button class="outil" onclick="ouvrirLibelles([ouvert])">🏷️ Libellés</button>
+      <button class="outil" onclick="marquerNonLuOuvert()">✉️ Marquer comme non lu</button>`;
+    return;
+  }
+
+  const liste = messagesAffiches();
+  const toutCoche = liste.length>0 && liste.every(m=>selection.has(m.id));
+  const corbeille = dossierActif === "corbeille" && !recherche;
+
+  barre.innerHTML = `
+    <input type="checkbox" class="case" id="tout-cocher" ${toutCoche?"checked":""}
+           onchange="cocherTout(this.checked)" aria-label="Tout cocher">
+    ${ n===0
+      ? `<span class="titre-dossier">${titreZone()}</span>`
+      : `<span class="nb-selection">${n} message${n>1?"s":""} coché${n>1?"s":""}</span>` }
+    <span class="espace"></span>
+    ${ corbeille
+      ? `<button class="outil" ${n?"":"disabled"} onclick="restaurerSelection()">↩️ Remettre dans la boîte de réception</button>`
+      : `<button class="outil" ${n?"":"disabled"} onclick="ouvrirLibelles([...selection])">🏷️ Libellés</button>
+         <button class="outil" ${n?"":"disabled"} onclick="agirSurSelection('archiver')">📦 Archiver</button>
+         <button class="outil" ${n?"":"disabled"} onclick="agirSurSelection('supprimer')">🗑️ Supprimer</button>
+         <button class="outil" ${n?"":"disabled"} onclick="agirSurSelection('lu')">📖 Marquer comme lu</button>
+         <button class="outil" ${n?"":"disabled"} onclick="agirSurSelection('nonlu')">✉️ Marquer comme non lu</button>` }`;
+}
+
+function titreZone(){
+  if(recherche) return "Résultats de la recherche";
+  if(libelleActif) return "Libellé : " + LIBELLES.find(l=>l.id===libelleActif).nom;
+  return DOSSIERS.find(d=>d.id===dossierActif).nom;
+}
+
+function cocherTout(oui){
+  const liste = messagesAffiches();
+  if(oui){ liste.forEach(m=>selection.add(m.id)); if(liste.length>1) valider("multi"); }
+  else selection.clear();
+  tout();
+}
+
+/* =========================================================
+   8. AFFICHAGE : LISTE DES MESSAGES
+   ========================================================= */
+function dessinerListe(){
+  const zone = document.getElementById("liste");
+  const lecture = document.getElementById("lecture");
+
+  if(ouvert){ zone.style.display="none"; lecture.style.display="block"; return; }
+  zone.style.display="block"; lecture.style.display="none";
+
+  const liste = messagesAffiches();
+  if(liste.length === 0){
+    zone.innerHTML = `<div class="vide"><span class="gros">📭</span>
+      ${recherche ? "Aucun message ne correspond à votre recherche.<br>Essayez avec un autre mot." : "Ce dossier est vide."}</div>`;
+    return;
+  }
+
+  zone.innerHTML = liste.map(m => {
+    const apercu = m.texte.replace(/\n/g," ").slice(0,90);
+    const qui = m.dossier==="envoyes" ? "À : "+m.dest : m.exp;
+    return `<div class="msg ${m.lu?"lu":"nonlu"} ${selection.has(m.id)?"selectionne":""}" onclick="ouvrirMessage('${m.id}')">
+      <input type="checkbox" class="case" ${selection.has(m.id)?"checked":""}
+             onclick="event.stopPropagation();cocher('${m.id}',this.checked)" aria-label="Cocher ce message">
+      <button class="etoile ${m.favori?"on":""}" onclick="event.stopPropagation();etoiler('${m.id}')"
+              aria-label="Ajouter aux favoris">${m.favori?"★":"☆"}</button>
+      <span class="exp">${qui}</span>
+      <span class="txt">${m.pj?'<span class="pj-ico">📎</span>':""}${etiquettes(m)}${m.objet}
+        <span class="apercu"> — ${apercu}…</span></span>
+      <span class="date">${m.date}</span>
+    </div>`;
+  }).join("");
+}
+
+function etiquettes(m){
+  return (m.libelles || []).map(id => {
+    const l = LIBELLES.find(x=>x.id===id);
+    return l ? `<span class="etiq" style="background:${l.couleur}">${l.nom}</span>` : "";
+  }).join("");
+}
+
+function cocher(id, oui){
+  oui ? selection.add(id) : selection.delete(id);
+  if(selection.size >= 2) valider("multi");
+  tout();
+}
+
+function etoiler(id){
+  const m = messages.find(x=>x.id===id);
+  m.favori = !m.favori;
+  if(m.favori) valider("favori");
+  tout();
+}
+
+/* =========================================================
+   9. AFFICHAGE : LECTURE D'UN MESSAGE
+   ========================================================= */
+function ouvrirMessage(id){
+  const m = messages.find(x=>x.id===id);
+  if(!m.lu && m.dossier==="reception") valider("lire");
+  m.lu = true; ouvert = id; selection.clear();
+  tout();
+}
+
+function retourListe(){ ouvert = null; tout(); }
+
+function dessinerLecture(){
+  if(!ouvert) return;
+  const m = messages.find(x=>x.id===ouvert);
+  const zone = document.getElementById("lecture");
+  const initiale = m.exp.charAt(0).toUpperCase();
+  zone.innerHTML = `
+    <h2>${m.objet}</h2>
+    <div class="entete-msg">
+      <div class="avatar">${initiale}</div>
+      <div class="qui"><div class="nom">${m.exp}</div><div class="mail">${m.mail}</div></div>
+      <div class="quand">${m.date}</div>
+    </div>
+    ${m.libelles.length ? `<div class="etiqs-lecture">${etiquettes(m)}</div>` : ""}
+    <div class="corps">${m.texte}</div>
+    ${m.pj ? blocPJ(m.pj) : ""}
+    <div class="actions-bas">
+      <button class="btn-action" onclick="repondre()">↩️ Répondre</button>
+      <button class="btn-action" onclick="ouvrirLibelles([ouvert])">🏷️ Libellés</button>
+      <button class="btn-action" onclick="archiverOuvert()">📦 Archiver</button>
+      <button class="btn-action" onclick="supprimerOuvert()">🗑️ Supprimer</button>
+    </div>`;
+}
+
+function blocPJ(nom){
+  const f = fichePJ(nom);
+  return `<p style="font-size:13px;color:var(--gris);margin-bottom:8px">1 pièce jointe</p>
+    <div class="piece-jointe">
+      <span class="pj-icone" aria-hidden="true">${icoPJ(nom)}</span>
+      <div class="pj-info">
+        <div class="pj-nom">${nom}</div>
+        <div class="pj-taille">${f.taille}</div>
+      </div>
+      <button class="pj-btn" onclick="voirPJ('${nom}')">👁️ Ouvrir</button>
+      <button class="pj-btn" onclick="pjEnCours='${nom}';enregistrerPJ()">⬇️ Enregistrer</button>
+    </div>`;
+}
+
+/* =========================================================
+   10. ACTIONS SUR LES MESSAGES
+   ========================================================= */
+function deplacer(ids, dossier){
+  ids.forEach(id => { messages.find(m=>m.id===id).dossier = dossier; });
+}
+
+function archiverOuvert(){
+  const m = messages.find(x=>x.id===ouvert);
+  deplacer([ouvert], "archives"); valider("archive");
+  signal("Message archivé. Vous le retrouverez dans le dossier Archives.");
+  ouvert = null; tout();
+}
+
+function supprimerOuvert(){
+  const m = messages.find(x=>x.id===ouvert);
+  if(m.mail.includes("superpromos")) valider("vigilance");
+  deplacer([ouvert], "corbeille"); valider("supprimer");
+  signal("Message mis à la corbeille.");
+  ouvert = null; tout();
+}
+
+function marquerNonLuOuvert(){
+  messages.find(x=>x.id===ouvert).lu = false;
+  valider("nonlu"); signal("Message remis en non lu.");
+  ouvert = null; tout();
+}
+
+function agirSurSelection(action){
+  const ids = [...selection];
+  if(ids.length > 1) valider("lot");
+  if(action === "archiver"){
+    deplacer(ids, "archives"); valider("archive");
+    signal(ids.length+" message(s) archivé(s).");
+  }
+  if(action === "supprimer"){
+    if(ids.some(id => messages.find(m=>m.id===id).mail.includes("superpromos"))) valider("vigilance");
+    deplacer(ids, "corbeille"); valider("supprimer");
+    signal(ids.length+" message(s) mis à la corbeille.");
+  }
+  if(action === "lu"){
+    ids.forEach(id => messages.find(m=>m.id===id).lu = true);
+    signal(ids.length+" message(s) marqué(s) comme lu(s).");
+  }
+  if(action === "nonlu"){
+    ids.forEach(id => messages.find(m=>m.id===id).lu = false);
+    valider("nonlu"); signal(ids.length+" message(s) remis en non lu.");
+  }
+  selection.clear(); tout();
+}
+
+function restaurerSelection(){
+  const ids = [...selection];
+  if(ids.length > 1) valider("lot");
+  deplacer(ids, "reception"); valider("restaurer");
+  signal(ids.length+" message(s) remis dans la boîte de réception.");
+  selection.clear(); tout();
+}
+
+/* =========================================================
+   10 bis. LES LIBELLÉS
+   ========================================================= */
+function ouvrirLibelles(ids){
+  ciblesLibelle = ids.filter(Boolean);
+  if(ciblesLibelle.length === 0) return;
+  document.getElementById("titre-libelle").textContent =
+    ciblesLibelle.length > 1
+      ? "Ranger " + ciblesLibelle.length + " messages dans un libellé"
+      : "Ranger ce message dans un libellé";
+  dessinerChoixLibelles();
+  document.getElementById("voile-libelle").classList.add("ouvert");
+}
+
+function dessinerChoixLibelles(){
+  const cibles = ciblesLibelle.map(id => messages.find(m=>m.id===id));
+  document.getElementById("choix-libelles").innerHTML = LIBELLES.map(l => {
+    const combien = cibles.filter(m => m.libelles.includes(l.id)).length;
+    const tous = combien === cibles.length;
+    return `<button class="choix-libelle" onclick="basculerLibelle('${l.id}', ${!tous})">
+      <span class="pastille" style="background:${l.couleur}"></span>
+      <span class="nom-lib">${l.nom}</span>
+      <span class="etat-lib">${tous ? "✔ rangé" : (combien ? combien+" sur "+cibles.length : "Ranger ici")}</span>
+    </button>`;
+  }).join("");
+}
+
+function basculerLibelle(lid, poser){
+  const nom = LIBELLES.find(l=>l.id===lid).nom;
+  ciblesLibelle.forEach(id => {
+    const m = messages.find(x=>x.id===id);
+    const i = m.libelles.indexOf(lid);
+    if(poser && i < 0) m.libelles.push(lid);
+    if(!poser && i >= 0) m.libelles.splice(i,1);
+  });
+
+  if(poser){
+    valider("libeller");
+    if(ciblesLibelle.length > 1) valider("lib-lot");
+    signal(ciblesLibelle.length > 1
+      ? ciblesLibelle.length + " messages rangés dans « " + nom + " »."
+      : "Message rangé dans « " + nom + " ».");
+  } else {
+    valider("lib-retirer");
+    signal("Le libellé « " + nom + " » a été retiré.");
+  }
+
+  dessinerChoixLibelles();
+  tout();
+}
+
+function fermerLibelles(){
+  document.getElementById("voile-libelle").classList.remove("ouvert");
+  selection.clear(); tout();
+}
+
+/* =========================================================
+   10 ter. LES PIÈCES JOINTES
+   ========================================================= */
+function voirPJ(nom){
+  pjEnCours = nom;
+  const f = fichePJ(nom);
+  document.getElementById("titre-apercu").textContent = nom;
+  document.getElementById("contenu-apercu").innerHTML =
+    `<div class="apercu-pj">${contenuApercu(nom, f.type)}</div>`;
+  document.getElementById("voile-apercu").classList.add("ouvert");
+  valider("pj-ouvrir");
+}
+
+function contenuApercu(nom, type){
+  if(type === "photos"){
+    const couleurs = ["#2258A2","#819565","#EE7E61","#C5A054","#B0D161","#17406f"];
+    const nb = nom.endsWith(".zip") ? 6 : 1;
+    return `<div class="galerie">` +
+      Array.from({length:nb}, (_,i) =>
+        `<div style="background:${couleurs[i%6]}">Photo ${i+1}</div>`).join("") +
+      `</div>`;
+  }
+  if(type === "facture"){
+    return `<div class="page-pdf">
+      <h3>Facture</h3>
+      <div class="ligne-doc"><span>Numéro</span><span>2026-0914</span></div>
+      <div class="ligne-doc"><span>Date</span><span>1er septembre</span></div>
+      <div class="ligne-doc"><span>Montant à payer</span><span><b>47,82 €</b></span></div>
+      <div class="ligne-doc"><span>Date de prélèvement</span><span>15 septembre</span></div>
+      <p style="margin-top:16px;color:var(--gris);font-size:13px">
+        Document d'entraînement. Les montants indiqués sont fictifs.</p>
+    </div>`;
+  }
+  return `<div class="page-pdf">
+    <h3>${nom}</h3>
+    <p>Ceci est l'aperçu d'un document. Dans une vraie boîte mail, le contenu du fichier
+s'affiche ici avant que vous décidiez de l'enregistrer ou de l'imprimer.</p>
+    <p style="margin-top:14px;color:var(--gris);font-size:13px">
+      Document d'entraînement. Aucune donnée réelle.</p>
+  </div>`;
+}
+
+function fermerApercu(){ document.getElementById("voile-apercu").classList.remove("ouvert"); }
+
+function enregistrerPJ(){
+  valider("pj-enregistrer");
+  signal("Le fichier " + (pjEnCours || "") + " est enregistré dans votre dossier « Téléchargements ».", true);
+  fermerApercu();
+}
+
+/* --- joindre un fichier à un message --- */
+function ouvrirFichiers(){
+  document.getElementById("liste-fichiers").innerHTML = MES_FICHIERS.map(f =>
+    `<button class="fichier-dispo" onclick="joindre('${f.nom}')">
+      <span class="ico-f" aria-hidden="true">${f.ico}</span>
+      <span class="nom-f">${f.nom}</span>
+      <span class="taille-f">${fichePJ(f.nom).taille}</span>
+    </button>`).join("");
+  document.getElementById("voile-fichiers").classList.add("ouvert");
+}
+
+function fermerFichiers(){ document.getElementById("voile-fichiers").classList.remove("ouvert"); }
+
+function joindre(nom){
+  pjJointe = nom;
+  fermerFichiers();
+  dessinerPJJointe();
+  signal("Fichier joint : " + nom + ". Il partira avec votre message.");
+}
+
+function retirerPJ(){ pjJointe = null; dessinerPJJointe(); }
+
+function dessinerPJJointe(){
+  const zone = document.getElementById("zone-pj");
+  zone.innerHTML = pjJointe
+    ? `<div class="pj-jointe">
+         <span aria-hidden="true">${icoPJ(pjJointe)}</span>
+         <span>${pjJointe}</span>
+         <span class="pj-taille">${fichePJ(pjJointe).taille}</span>
+         <button class="retirer" onclick="retirerPJ()" aria-label="Retirer la pièce jointe">✕</button>
+       </div>`
+    : "";
+}
+
+/* =========================================================
+   11. RÉDACTION ET RÉPONSE
+   ========================================================= */
+function ouvrirRedaction(){
+  repondA = null;
+  document.getElementById("titre-redaction").textContent = "Nouveau message";
+  document.getElementById("dest").value = "";
+  document.getElementById("objet").value = "";
+  document.getElementById("texte").value = "";
+  document.getElementById("aide-redaction").textContent = "";
+  pjJointe = null; dessinerPJJointe();
+  document.getElementById("voile-redaction").classList.add("ouvert");
+  document.getElementById("dest").focus();
+}
+
+function repondre(){
+  const m = messages.find(x=>x.id===ouvert);
+  repondA = m.id;
+  document.getElementById("titre-redaction").textContent = "Répondre à " + m.exp;
+  document.getElementById("dest").value = m.mail;
+  document.getElementById("objet").value = m.objet.startsWith("Re : ") ? m.objet : "Re : " + m.objet;
+  document.getElementById("texte").value = "";
+  document.getElementById("aide-redaction").textContent = "";
+  pjJointe = null; dessinerPJJointe();
+  document.getElementById("voile-redaction").classList.add("ouvert");
+  document.getElementById("texte").focus();
+}
+
+function fermerRedaction(){ document.getElementById("voile-redaction").classList.remove("ouvert"); }
+
+function envoyer(){
+  const d = document.getElementById("dest").value.trim();
+  const o = document.getElementById("objet").value.trim();
+  const t = document.getElementById("texte").value.trim();
+  const aide = document.getElementById("aide-redaction");
+
+  if(!d){ aide.textContent = "Indiquez d'abord à qui vous écrivez."; return; }
+  if(!d.includes("@") || !d.includes(".")){ aide.textContent = "Une adresse mail contient toujours un @ et un point."; return; }
+  if(!o){ aide.textContent = "Ajoutez un objet pour que la personne sache de quoi il s'agit."; return; }
+  if(t.length < 10){ aide.textContent = "Écrivez un message d'au moins une phrase."; return; }
+
+  messages.push({id:"s"+Date.now(), exp:"Moi", mail:"marie.durand@courriel.fr", dest:d,
+    objet:o, texte:t, date:"Aujourd'hui", jour:-1, lu:true, favori:false,
+    pj:pjJointe, libelles:[], dossier:"envoyes"});
+
+  valider(repondA ? "repondre" : "ecrire");
+  if(pjJointe) valider("pj-joindre");
+  const avecPJ = pjJointe;
+  pjJointe = null; dessinerPJJointe();
+  fermerRedaction();
+  signal(avecPJ
+    ? "Message envoyé avec le fichier " + avecPJ + "."
+    : "Message envoyé. Il est rangé dans « Messages envoyés ».");
+  ouvert = null; tout();
+}
+
+/* =========================================================
+   12. PANNEAU DES MISSIONS
+   ========================================================= */
+function dessinerMissions(){
+  const n = faites.size, total = TOUTES_MISSIONS.length;
+  const pct = Math.round(n/total*100);
+  let html = `<div class="jauge"><span style="width:${pct}%"></span></div>
+    <p class="score-txt">${n} mission${n>1?"s":""} sur ${total} — ${pct} %</p>`;
+
+  COMPETENCES.forEach(c => {
+    html += `<div class="groupe"><h3>${c.nom}</h3>`;
+    c.missions.forEach(m => {
+      const ok = faites.has(m.id);
+      html += `<div class="mission ${ok?"faite":""}"><span class="coche">✓</span><span class="lib">${m.lib}</span></div>`;
+    });
+    html += `</div>`;
+  });
+
+  html += `<button class="btn-bilan" onclick="ouvrirBilan()">Voir mon bilan</button>
+           <button class="btn-reset" onclick="recommencer()">Tout recommencer</button>`;
+  document.getElementById("contenu-aside").innerHTML = html;
+}
+
+function recommencer(){
+  if(confirm("Tout recommencer ? Les messages et les missions repartent de zéro.")) initialiser();
+}
+
+document.getElementById("btn-replier").onclick = function(){
+  const a = document.getElementById("aside");
+  a.classList.toggle("replie");
+  this.textContent = a.classList.contains("replie") ? "⟨" : "⟩";
+};
+
+/* =========================================================
+   13. LE BILAN IMPRIMABLE
+   ========================================================= */
+function mention(p){
+  if(p === 100) return "Compétences acquises";
+  if(p >= 75)  return "Compétences globalement acquises";
+  if(p >= 50)  return "Compétences en cours d'acquisition";
+  if(p >= 25)  return "Premiers repères acquis";
+  return "À travailler lors d'une prochaine séance";
+}
+
+function ouvrirBilan(){
+  const total = TOUTES_MISSIONS.length, n = faites.size;
+  const pct = Math.round(n/total*100);
+  const aujourdhui = new Date().toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"});
+
+  let blocs = "";
+  COMPETENCES.forEach(c => {
+    const ok = c.missions.filter(m=>faites.has(m.id)).length;
+    const p = Math.round(ok/c.missions.length*100);
+    blocs += `<div class="bloc-comp">
+      <div class="titre"><b>${c.nom}</b><span class="etat">${ok}/${c.missions.length} — ${mention(p)}</span></div>
+      <div class="jauge"><span style="width:${p}%"></span></div>
+      <ul>${c.missions.map(m=>`<li class="${faites.has(m.id)?"ok":"non"}">${m.lib}</li>`).join("")}</ul>
+    </div>`;
+  });
+
+  document.getElementById("feuille-bilan").innerHTML = `
+    <h1>Bilan de compétences</h1>
+    <p class="sous">Atelier d'entraînement à la boîte mail</p>
+
+    <div class="ligne-identite">
+      <div><b>Participant</b>
+        <input class="champ-nom" id="nom-participant" placeholder="Écrivez votre nom ici"></div>
+      <div><b>Date de la séance</b>${aujourdhui}</div>
+      <div><b>Intervenant</b>
+        <input class="champ-nom" style="width:180px" placeholder="Nom de l'intervenant"></div>
+    </div>
+
+    <div class="global">
+      <div class="chiffre">${pct}<span style="font-size:20px">%</span></div>
+      <div>
+        <div class="mention">${mention(pct)}</div>
+        <div class="detail">${n} action${n>1?"s":""} réussie${n>1?"s":""} sur ${total} au cours de la séance</div>
+      </div>
+    </div>
+
+    ${blocs}
+
+    <div class="signature">
+      <div>Signature du participant<div class="trait"></div></div>
+      <div>Signature de l'intervenant<div class="trait"></div></div>
+    </div>
+
+    <p class="note-bas">Ce bilan rend compte des actions réalisées sur une boîte mail d'entraînement.
+    Les messages et les adresses utilisés sont fictifs. Les compétences non validées peuvent être
+    retravaillées lors d'une prochaine séance.</p>`;
+
+  document.getElementById("voile-bilan").classList.add("ouvert");
+  document.getElementById("nom-participant").focus();
+}
+
+function fermerBilan(){ document.getElementById("voile-bilan").classList.remove("ouvert"); }
+
+/* =========================================================
+   14. RECHERCHE
+   ========================================================= */
+const champRecherche = document.getElementById("recherche");
+champRecherche.addEventListener("input", e => {
+  recherche = e.target.value;
+  document.getElementById("btn-effacer").hidden = !recherche;
+  ouvert = null; selection.clear();
+  if(recherche.trim().length >= 3 && messagesAffiches().length > 0) valider("recherche");
+  tout();
+});
+document.getElementById("btn-effacer").onclick = () => {
+  champRecherche.value = ""; recherche = ""; 
+  document.getElementById("btn-effacer").hidden = true;
+  tout(); champRecherche.focus();
+};
+
+document.addEventListener("keydown", e => {
+  if(e.key === "Escape"){
+    fermerRedaction(); fermerBilan(); fermerApercu(); fermerFichiers();
+    document.getElementById("voile-libelle").classList.remove("ouvert");
+  }
+});
+
+/* =========================================================
+   15. REDESSINER TOUT
+   ========================================================= */
+function tout(){ dessinerMenu(); dessinerOutils(); dessinerListe(); dessinerLecture(); dessinerMissions(); }
+
+initialiser();
+</script>
+</body>
+</html>
